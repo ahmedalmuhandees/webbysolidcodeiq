@@ -56,13 +56,6 @@ img {
   background: #e8eef4;
 }
 
-/* Desktop: page zoom 75% — same feel as Cmd/Ctrl + − */
-@media (min-width: 801px) {
-  html {
-    zoom: 0.75;
-  }
-}
-
 /* Background map */
 .scene__bg {
   position: absolute;
