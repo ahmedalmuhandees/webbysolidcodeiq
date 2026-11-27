@@ -56,13 +56,10 @@ img {
   background: #e8eef4;
 }
 
-/* Desktop / laptop: show the site at 75% scale */
+/* Desktop: page zoom 75% — same feel as Cmd/Ctrl + − */
 @media (min-width: 801px) {
-  .scene {
-    width: calc(100vw / 0.75);
-    height: calc(100vh / 0.75);
-    transform: scale(0.75);
-    transform-origin: top left;
+  html {
+    zoom: 0.75;
   }
 }
 
