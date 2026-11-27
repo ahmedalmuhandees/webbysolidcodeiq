@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Geneva Lake — Interactive Masterplan | بحيرة جنيف"
+    />
+    <title>Geneva Lake | بحيرة جنيف</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Tajawal:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/styles.css?v=18" />
+  </head>
+  <body dir="rtl">
+    <div class="scene" id="scene">
+      <!-- Background masterplan -->
+      <div class="scene__bg" aria-hidden="true">
+        <img
+          class="scene__bg-map"
+          src="as/BACKGROUND.png"
+          alt=""
+          width="4000"
+          height="2358"
+          decoding="async"
+        />
+        <div class="scene__bg-tint"></div>
+      </div>
+
+      <!-- Top map-color fade (FADE.png) — tinted per selected zone -->
+      <div class="scene__zone-fade" id="zone-fade" aria-hidden="true">
+        <img
+          class="scene__zone-fade-img"
+          src="as/FADE.png"
+          alt=""
+          width="4000"
+          height="1223"
+        />
+        <div class="scene__zone-fade-tint" id="zone-fade-tint"></div>
+      </div>
+
+      <!-- ITC location pins -->
+      <div class="scene__itc" aria-hidden="true">
+        <img src="as/ITC AREAS.png" alt="" width="3892" height="1150" />
+      </div>
+
+      <!-- Decorative ring around the seven zones -->
+      <div class="zones-ring" aria-hidden="true">
+        <img src="as/ui/zones-ring.png" alt="" />
+      </div>
+
+      <!-- Colored zone parcels (from design) -->
+      <div class="parcels" id="parcels" aria-hidden="true"></div>
+
+      <!-- Clickable hotspots over numbers -->
+      <div class="hotspots" id="hotspots"></div>
+
+      <!-- Branding logos -->
+      <div class="logos" aria-hidden="true">
+        <img src="as/logos-lockup.png" alt="Alasem · Iraq Trade Center" />
+      </div>
+
+      <!-- ITC mark — top right over map -->
+      <div class="itc-mark" aria-hidden="true">
+        <img src="as/ui/ITC BIG.png" alt="Iraq Trade Center" />
+      </div>
+
+      <!-- Language -->
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button type="button" data-lang="ar" class="is-active">AR</button>
+        <button type="button" data-lang="en">EN</button>
+      </div>
+
+      <!-- Back (close detail) — style from design -->
+      <button
+        type="button"
+        class="back-btn"
+        id="back-btn"
+        aria-label="عودة"
+        hidden
+      >
+        ‹
+      </button>
+
+      <!-- Zone detail (right panel) -->
+      <section
+        class="detail"
+        id="detail"
+        aria-hidden="true"
+        role="dialog"
+        aria-modal="true"
+      >
+        <div class="detail__fade" aria-hidden="true"></div>
+        <div class="detail__panel">
+          <header class="detail__header">
+            <div class="detail__titles">
+              <div class="detail__title-ar" id="detail-title-ar"></div>
+              <div class="detail__title-en" id="detail-title-en"></div>
+              <div class="detail__subtitle" id="detail-subtitle"></div>
+            </div>
+          </header>
+          <div class="detail__media" id="detail-media"></div>
+          <!-- Number + color bar overlaps gallery images on the right -->
+          <div class="detail__bar" id="detail-bar"></div>
+          <!-- Seven zone numbers — jump between maps -->
+          <nav class="detail__zone-nav" id="detail-zone-nav" aria-label="Zones"></nav>
+        </div>
+      </section>
+
+      <!-- Fullscreen photo viewer -->
+      <div
+        class="lightbox"
+        id="lightbox"
+        hidden
+        aria-hidden="true"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Full image"
+      >
+        <button type="button" class="lightbox__close" id="lightbox-close" aria-label="Close">
+          ×
+        </button>
+        <button type="button" class="lightbox__nav lightbox__nav--prev" id="lightbox-prev" aria-label="Previous">
+          ‹
+        </button>
+        <button type="button" class="lightbox__nav lightbox__nav--next" id="lightbox-next" aria-label="Next">
+          ›
+        </button>
+        <div class="lightbox__stage">
+          <img class="lightbox__img" id="lightbox-img" alt="" />
+        </div>
+        <div class="lightbox__thumbs" id="lightbox-thumbs" role="list" aria-label="Photos"></div>
+      </div>
+    </div>
+
+    <script src="js/data.js?v=17"></script>
+    <script src="js/app.js?v=17"></script>
+  </body>
+</html>
