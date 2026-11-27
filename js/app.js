@@ -447,14 +447,24 @@
       card.className = "gallery__card";
       card.dataset.index = String(i);
       const img = document.createElement("img");
-      img.src = src;
+      img.dataset.src = src;
       img.alt = `${zone.name.en} ${i + 1}`;
-      img.loading = i === 0 ? "eager" : "lazy";
+      img.width = 1920;
+      img.height = 824;
+      img.decoding = "async";
       img.draggable = false;
       card.appendChild(img);
       stage.appendChild(card);
       cards.push(card);
     });
+
+    function ensureImage(i) {
+      const img = cards[i]?.querySelector("img");
+      if (!img || img.src) return;
+      const src = img.dataset.src;
+      if (!src) return;
+      img.src = src;
+    }
 
     const prev = document.createElement("button");
     prev.type = "button";
@@ -494,6 +504,9 @@
         card.classList.toggle("is-behind", offset !== 0);
         card.classList.toggle("is-above", offset < 0);
         card.classList.toggle("is-below", offset > 0);
+
+        /* Only fetch images near the front card */
+        if (abs <= peek + 1) ensureImage(i);
 
         if (abs > peek) {
           card.style.opacity = "0";
