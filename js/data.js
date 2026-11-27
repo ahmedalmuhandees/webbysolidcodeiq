@@ -34,7 +34,7 @@ window.GENEVA_DATA = {
         ],
         titleAr: "as/ui/بحـيرة جـــنيف_.png",
         titleEn: null,
-        subtitle: "as/ui/GREEN AREAS + WALK AREAS FOR PUBLIC.png",
+        subtitle: "as/ui/green-areas-walk-public.png",
         number: "as/ui/1.png",
         verticalName: "as/ui/GENEVA LAKE.png",
         bar: "as/RECT.png",
