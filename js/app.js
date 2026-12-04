@@ -133,16 +133,55 @@
     });
   }
 
+  /* PSD canvas — parcel/hotspot % are authored against this ratio */
+  const DESIGN_ASPECT = 4000 / 2358;
+  /* Keep the seven-zone cluster in frame when cover crops (matches CSS object-position) */
+  const MAP_FOCUS_X = 0.26;
+  const MAP_FOCUS_Y = 0.52;
+
+  function getCoverMapRect() {
+    const sceneBox = scene.getBoundingClientRect();
+    const viewW = sceneBox.width;
+    const viewH = sceneBox.height;
+    if (viewW < 1 || viewH < 1) {
+      return { x: 0, y: 0, w: viewW, h: viewH };
+    }
+    const viewAspect = viewW / viewH;
+    let w;
+    let h;
+    if (viewAspect > DESIGN_ASPECT) {
+      /* viewport wider than design → cover crops top/bottom */
+      w = viewW;
+      h = viewW / DESIGN_ASPECT;
+    } else {
+      /* viewport taller → cover crops left/right */
+      h = viewH;
+      w = viewH * DESIGN_ASPECT;
+    }
+    /* object-position-like offset so focus point stays on-screen */
+    const x = MAP_FOCUS_X * (viewW - w);
+    const y = MAP_FOCUS_Y * (viewH - h);
+    return { x, y, w, h };
+  }
+
+  function applyCoverBox(el, leftPct, topPct, widthPct, heightPct) {
+    const map = getCoverMapRect();
+    el.style.left = `${map.x + (leftPct / 100) * map.w}px`;
+    el.style.top = `${map.y + (topPct / 100) * map.h}px`;
+    if (widthPct != null) el.style.width = `${(widthPct / 100) * map.w}px`;
+    if (heightPct != null) el.style.height = `${(heightPct / 100) * map.h}px`;
+  }
+
   function renderParcels() {
     parcelsEl.innerHTML = "";
     data.zones.forEach((zone) => {
       const el = document.createElement("div");
       el.className = "parcel";
       el.dataset.zone = String(zone.id);
-      el.style.left = `${zone.shapeBox.left}%`;
-      el.style.top = `${zone.shapeBox.top}%`;
-      el.style.width = `${zone.shapeBox.width}%`;
-      el.style.height = `${zone.shapeBox.height}%`;
+      el.dataset.left = String(zone.shapeBox.left);
+      el.dataset.top = String(zone.shapeBox.top);
+      el.dataset.width = String(zone.shapeBox.width);
+      el.dataset.height = String(zone.shapeBox.height);
 
       const img = document.createElement("img");
       img.src = zone.shape;
@@ -150,6 +189,7 @@
       el.appendChild(img);
       parcelsEl.appendChild(el);
     });
+    layoutCoverLayers();
   }
 
   function renderHotspots() {
@@ -159,8 +199,8 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "hotspot is-enabled";
-      btn.style.setProperty("--x", `${zone.hotspot.x}%`);
-      btn.style.setProperty("--y", `${zone.hotspot.y}%`);
+      btn.dataset.x = String(zone.hotspot.x);
+      btn.dataset.y = String(zone.hotspot.y);
       btn.style.setProperty("--accent", zone.color);
       btn.textContent = String(zone.id);
       btn.setAttribute(
@@ -169,6 +209,28 @@
       );
       btn.addEventListener("click", () => openZone(zone));
       hotspotsEl.appendChild(btn);
+    });
+    layoutCoverLayers();
+  }
+
+  function layoutCoverLayers() {
+    parcelsEl.querySelectorAll(".parcel").forEach((el) => {
+      applyCoverBox(
+        el,
+        parseFloat(el.dataset.left),
+        parseFloat(el.dataset.top),
+        parseFloat(el.dataset.width),
+        parseFloat(el.dataset.height)
+      );
+    });
+    hotspotsEl.querySelectorAll(".hotspot").forEach((btn) => {
+      const map = getCoverMapRect();
+      const x = parseFloat(btn.dataset.x);
+      const y = parseFloat(btn.dataset.y);
+      btn.style.left = `${map.x + (x / 100) * map.w}px`;
+      btn.style.top = `${map.y + (y / 100) * map.h}px`;
+      btn.style.setProperty("--x", "");
+      btn.style.setProperty("--y", "");
     });
   }
 
@@ -768,6 +830,7 @@
   });
 
   window.addEventListener("resize", () => {
+    layoutCoverLayers();
     if (activeId != null) syncTitleWidths();
   });
 

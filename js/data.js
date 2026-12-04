@@ -19,7 +19,7 @@ window.GENEVA_DATA = {
         ar: "مناطق خضراء وممرات للمشي للعامة",
       },
       shape: "as/1 - GENEVA.png",
-      shapeBox: { left: 15.6, top: 26.84, width: 10.53, height: 18.66 },
+      shapeBox: { left: 15.62, top: 26.41, width: 10.9, height: 19.58 },
       hotspot: { x: 20.86, y: 36.17 },
       detail: {
         photo: "1/GENEVA LAKE SWITSLAND_04.webp",
@@ -49,7 +49,7 @@ window.GENEVA_DATA = {
         ar: "فندق سبع نجوم مع القصر القائم",
       },
       shape: "as/2 BAGHDAD LAKE.png",
-      shapeBox: { left: 17.5, top: 43.98, width: 9.5, height: 10.69 },
+      shapeBox: { left: 17.46, top: 43.82, width: 9.88, height: 11.1 },
       hotspot: { x: 22.25, y: 49.32 },
       detail: {
         photo: "2/BAGHDAD LAKE IRAQ _02.webp",
@@ -87,7 +87,7 @@ window.GENEVA_DATA = {
         ar: "فلل ومبانٍ بارتفاع أقصى 40 م",
       },
       shape: "as/3 EMERALD LAKE.png",
-      shapeBox: { left: 25.52, top: 36.01, width: 5.5, height: 19.89 },
+      shapeBox: { left: 25.56, top: 35.59, width: 5.67, height: 20.95 },
       hotspot: { x: 28.27, y: 45.95 },
       detail: {
         photo: "3/EMERALD LAKE CANADA _02.webp",
@@ -120,7 +120,7 @@ window.GENEVA_DATA = {
         ar: "أبراج بارتفاع 40 م + فلل",
       },
       shape: "as/4 MORANE LAKE.png",
-      shapeBox: { left: 30.93, top: 46.78, width: 5.22, height: 12.72 },
+      shapeBox: { left: 30.96, top: 46.51, width: 5.38, height: 13.35 },
       hotspot: { x: 33.54, y: 53.14 },
       detail: {
         photo: "4/MORAINE LAKE CANADA _03.webp",
@@ -154,7 +154,7 @@ window.GENEVA_DATA = {
         ar: "فلل مع بحيرات صغيرة وحدائق",
       },
       shape: "as/5 LUGANO LAKR.png",
-      shapeBox: { left: 20.72, top: 52.71, width: 7.52, height: 14.5 },
+      shapeBox: { left: 20.77, top: 52.8, width: 7.78, height: 14.84 },
       hotspot: { x: 24.49, y: 59.97 },
       detail: {
         photo: "5/LUGANO LAKE SWISS-ITALY _01.webp",
@@ -187,7 +187,7 @@ window.GENEVA_DATA = {
         ar: "بوليفارد مع مبانٍ",
       },
       shape: "as/6 VICTORIA LAKE.png",
-      shapeBox: { left: 27.32, top: 54.75, width: 8.28, height: 12.98 },
+      shapeBox: { left: 27.27, top: 54.58, width: 8.58, height: 13.6 },
       hotspot: { x: 31.46, y: 61.24 },
       detail: {
         photo: "6/VICTORIA LAKE AFRICA _01.webp",
@@ -219,7 +219,7 @@ window.GENEVA_DATA = {
         ar: "فلل + بحيرات صغيرة",
       },
       shape: "as/7 COMO LAKE.png",
-      shapeBox: { left: 25.37, top: 66.16, width: 10.65, height: 13.1 },
+      shapeBox: { left: 25.36, top: 66.0, width: 11.05, height: 13.72 },
       hotspot: { x: 30.7, y: 72.71 },
       detail: {
         photo: "7/COMO ITALY LAKE _01.webp",
