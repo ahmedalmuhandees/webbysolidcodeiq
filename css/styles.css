@@ -1,4 +1,44 @@
-/* Geneva Lake — layout matched to design reference (image.png) */
+/* Geneva Lake — layout matched to MASTERPLAN INTERACTIVE.psb */
+
+@font-face {
+  font-family: "Century Gothic";
+  src: url("../fonts/GOTHIC.TTF") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Century Gothic";
+  src: url("../fonts/GOTHICB.TTF") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Century Gothic";
+  src: url("../fonts/GOTHICI.TTF") format("truetype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Century Gothic";
+  src: url("../fonts/GOTHICBI.TTF") format("truetype");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Aljazeera";
+  src: url("../fonts/Aljazeera.ttf") format("truetype");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
 
 :root {
   --navy: #0a1620;
@@ -6,8 +46,8 @@
   --white: #ffffff;
   --muted: rgba(255, 255, 255, 0.7);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --font-en: "Montserrat", sans-serif;
-  --font-ar: "Tajawal", "Montserrat", sans-serif;
+  --font-en: "Century Gothic", "Montserrat", sans-serif;
+  --font-ar: "Aljazeera", "Tajawal", sans-serif;
 }
 
 *,
@@ -440,14 +480,16 @@ img {
 }
 
 .detail__panel {
+  /* Fixed composition matching zone-1 PSD (same for every zone) */
+  --bar-w: clamp(52px, 5.6vw, 78px);
+  --bar-right: clamp(10px, 1.4vw, 22px);
+  --title-w: min(42vw, 520px);
   position: absolute;
   top: 0;
   right: 0;
   bottom: 0;
-  width: min(58vw, 920px);
-  display: grid;
-  grid-template-rows: auto 1fr;
-  padding: clamp(0.5rem, 1.5vh, 1.1rem) 0 clamp(0.75rem, 2vh, 1.25rem);
+  width: min(62vw, 980px);
+  padding: 0;
   transform: translateX(24px);
   opacity: 0;
   overflow: visible;
@@ -460,37 +502,45 @@ img {
 }
 
 .detail__header {
+  position: absolute;
+  top: clamp(2.2rem, 7vh, 4rem);
+  right: calc(var(--bar-w) + var(--bar-right) + 0.35rem);
+  left: auto;
+  z-index: 6;
   display: flex;
   justify-content: flex-end;
-  /* Tiny gap between titles and the number bar */
-  padding-right: calc(clamp(52px, 5.6vw, 78px) + clamp(10px, 1.4vw, 22px) + 0.25rem);
-  padding-top: clamp(2.4rem, 7.2vh, 4.2rem);
   text-align: right;
-  position: relative;
-  z-index: 6;
+  width: var(--title-w);
+  max-width: calc(100% - var(--bar-w) - var(--bar-right) - 1rem);
+  pointer-events: none;
 }
 
 .detail__titles {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  gap: 0.28rem;
+  align-items: stretch;
+  gap: 0.2rem;
   margin: 0;
   padding: 0;
-  width: max-content;
-  max-width: min(520px, 58vw);
+  width: 100%;
 }
 
-.detail__title-ar {
-  width: max-content;
-  max-width: 100%;
+.detail__title-ar,
+.detail__title-en,
+.detail__subtitle {
+  width: 100%;
+  box-sizing: border-box;
+  text-align: right;
 }
 
-.detail__title-ar img {
-  width: auto;
-  max-width: min(480px, 55vw);
+.detail__title-ar img,
+.detail__title-en-img,
+.detail__subtitle img {
+  width: 100%;
+  max-width: none;
   height: auto;
   display: block;
+  margin: 0;
 }
 
 .detail__title-ar-text {
@@ -515,16 +565,11 @@ img {
 }
 
 .detail__subtitle {
-  margin-top: -0.15rem;
-  text-align: right;
-  box-sizing: border-box;
+  margin-top: 0;
 }
 
 .detail__subtitle img {
-  width: 100%;
-  height: auto;
-  opacity: 0.95;
-  display: block;
+  opacity: 0.98;
 }
 
 .detail__subtitle-text {
@@ -540,18 +585,25 @@ img {
 }
 
 /*
- * Vertical number bar — matched to image.png / 1 GENEVA LAKE.png
- * Shortened so the 1–7 zone nav fits underneath without clipping
+ * Vertical number bar — unified for all zones (match zone-1 reference)
+ * Solid zone color + large numeral + vertical name (GENEVA / LAKE)
  */
 .detail__bar {
   position: absolute;
   top: 7.8%;
-  right: clamp(10px, 1.4vw, 22px);
-  width: clamp(52px, 5.6vw, 78px);
+  right: var(--bar-right, clamp(10px, 1.4vw, 22px));
+  width: var(--bar-w, clamp(52px, 5.6vw, 78px));
   height: 40%;
   z-index: 12;
   pointer-events: none;
-  overflow: visible;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(0.55rem, 1.2vh, 0.9rem) 0 clamp(0.7rem, 1.6vh, 1.1rem);
+  box-sizing: border-box;
+  background: var(--zone-color, #4aa3b6);
 }
 
 /* Seven colored zone numbers under the bar */
@@ -559,8 +611,8 @@ img {
   position: absolute;
   top: calc(7.8% + 40% + 0.45rem);
   bottom: clamp(10px, 2vh, 22px);
-  right: clamp(10px, 1.4vw, 22px);
-  width: clamp(52px, 5.6vw, 78px);
+  right: var(--bar-right, clamp(10px, 1.4vw, 22px));
+  width: var(--bar-w, clamp(52px, 5.6vw, 78px));
   z-index: 20;
   display: flex;
   flex-direction: column;
@@ -610,87 +662,99 @@ img {
   cursor: pointer;
 }
 
-.detail__bar-bg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center top;
-  opacity: 0.92;
-}
-
-.detail__bar-num {
-  position: absolute;
-  top: 3.8%;
-  left: 50%;
-  transform: translateX(-50%);
-  box-sizing: border-box;
-  width: 78%;
-  max-width: 78%;
-  height: auto;
-  max-height: 22%;
-  padding: 0;
-  object-fit: contain;
-  object-position: center center;
-}
-
-.detail__bar-name {
-  position: absolute;
-  /* Sits where bar crosses the gallery card (lower third of bar) */
-  bottom: 4%;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 82%;
-  height: auto;
-  max-height: 55%;
-  object-fit: contain;
-}
-
 .detail__bar-num-text {
-  position: absolute;
-  top: 3%;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: clamp(1.7rem, 3vw, 2.7rem);
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  font-family: var(--font-en);
+  font-size: clamp(1.85rem, 3.2vw, 2.85rem);
   font-weight: 700;
   color: #fff;
-  line-height: 1;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  text-align: center;
+  width: 100%;
 }
 
 .detail__bar-name-text {
-  position: absolute;
-  bottom: 5%;
-  left: 50%;
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.35em;
+  width: 100%;
+  min-height: 0;
   writing-mode: vertical-rl;
-  transform: translateX(-50%) rotate(180deg);
-  font-size: clamp(0.85rem, 1.35vw, 1.15rem);
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  transform: rotate(180deg);
   color: #fff;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.detail__bar-name-main {
+  font-family: var(--font-en);
+  font-size: clamp(0.95rem, 1.45vw, 1.25rem);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  line-height: 1.05;
   white-space: nowrap;
 }
 
+.detail__bar-name-sub {
+  font-family: var(--font-en);
+  font-size: clamp(0.78rem, 1.15vw, 0.98rem);
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  line-height: 1.05;
+  white-space: nowrap;
+  opacity: 0.95;
+}
+
 .detail__media {
-  position: relative;
+  /* Same gallery slot as zone 1 for every zone */
+  position: absolute;
+  left: 0;
+  right: calc(var(--bar-w) * 0.35);
+  top: 28%;
+  bottom: 4%;
   z-index: 5;
-  margin-top: clamp(0.35rem, 1vh, 0.75rem);
-  /* Bar overlaps ~1/3 of its width over the card's right edge */
-  margin-right: clamp(1.4rem, 2.2vw, 2.5rem);
-  align-self: center;
-  width: calc(100% - clamp(1.4rem, 2.2vw, 2.5rem));
-  max-height: none;
+  width: auto;
+  margin: 0;
   overflow: visible;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .detail__media > img {
-  width: 100%;
+  width: 90%;
   height: auto;
-  max-height: min(64vh, 760px);
+  max-height: 100%;
   object-fit: contain;
   object-position: center right;
   cursor: zoom-in;
+}
+
+.detail__media .gallery {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.detail__media .gallery--vertical {
+  padding: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.detail__media .gallery__stage {
+  width: 100%;
+  height: 100%;
+  max-height: none;
 }
 
 /* Vertical stacked gallery (like design: color front, B&W behind) */
@@ -701,13 +765,14 @@ img {
 }
 
 .gallery--vertical {
-  padding: 2.4rem 0 2.6rem;
+  padding: 0;
 }
 
 .gallery__stage {
   position: relative;
   width: 100%;
-  height: min(68vh, 720px);
+  height: 100%;
+  min-height: min(52vh, 560px);
   perspective: 1200px;
   cursor: grab;
   touch-action: none;
@@ -724,7 +789,7 @@ img {
   left: 50%;
   top: 50%;
   width: 90%;
-  height: min(42vh, 440px);
+  height: min(38vh, 400px);
   transform: translate(-50%, -50%) scale(1);
   transition:
     transform 0.55s var(--ease),
@@ -995,31 +1060,34 @@ img {
   }
 
   .detail__panel {
+    --bar-w: 44px;
+    --bar-right: 10px;
+    --title-w: min(78vw, 420px);
     width: 100%;
-    padding: 0.75rem;
+    padding: 0;
     background: linear-gradient(180deg, rgba(6, 16, 26, 0.15), rgba(6, 16, 26, 0.9) 34%);
   }
 
   .detail__header {
-    padding-right: calc(44px + 10px + 0.2rem);
-    padding-top: clamp(2rem, 7vh, 3.2rem);
+    top: clamp(1.8rem, 6vh, 3rem);
   }
 
   .detail__media {
-    margin-right: 1.1rem;
-    width: calc(100% - 1.1rem);
+    top: 26%;
+    bottom: 3%;
+    right: calc(var(--bar-w) * 0.28);
   }
 
   .detail__media > img {
-    max-height: 40vh;
+    max-height: 100%;
   }
 
   .gallery__stage {
-    height: min(52vh, 480px);
+    min-height: min(46vh, 420px);
   }
 
   .gallery__card {
-    height: min(34vh, 300px);
+    height: min(30vh, 280px);
     width: 92%;
   }
 
@@ -1030,7 +1098,7 @@ img {
 
   .detail__bar {
     top: 7.8%;
-    width: 44px;
+    width: var(--bar-w);
     height: 36%;
   }
 

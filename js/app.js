@@ -245,22 +245,29 @@
   }
 
   function syncTitleWidths() {
-    const arW = titleAr.getBoundingClientRect().width;
-    if (arW < 8) return;
+    /* Title assets are normalized to the same canvas — keep a shared width,
+       only fit text fallbacks when images are missing. */
+    const titlesBox = titleAr.parentElement;
+    const boxW = titlesBox ? titlesBox.getBoundingClientRect().width : 0;
+    if (boxW < 8) return;
 
-    titleEn.style.width = `${arW}px`;
-    fitTextToWidth(titleEn, arW);
+    const enImg = titleEn.querySelector("img");
+    if (!enImg) {
+      titleEn.style.width = `${boxW}px`;
+      fitTextToWidth(titleEn, boxW);
+    } else {
+      titleEn.style.width = "";
+      titleEn.style.fontSize = "";
+      titleEn.style.letterSpacing = "";
+    }
 
-    subtitle.style.width = `${arW}px`;
     const subImg = subtitle.querySelector("img");
     const subText = subtitle.querySelector(".detail__subtitle-text");
     if (subImg) {
-      subImg.style.width = "100%";
-      subImg.style.maxWidth = "none";
-      subImg.style.height = "auto";
+      subtitle.style.width = "";
     } else if (subText) {
+      subtitle.style.width = `${boxW}px`;
       if (subText.textContent.includes("\n")) {
-        // Fit using the longest line so block width matches Arabic
         const lines = subText.textContent.split("\n").map((s) => s.trim()).filter(Boolean);
         const probe = document.createElement("span");
         probe.style.cssText =
@@ -273,14 +280,14 @@
           longest = Math.max(longest, probe.offsetWidth);
         });
         document.body.removeChild(probe);
-        const scale = longest > 0 ? arW / longest : 1;
+        const scale = longest > 0 ? boxW / longest : 1;
         const base = parseFloat(getComputedStyle(subText).fontSize) || 14;
-        subText.style.fontSize = `${Math.min(base * scale * 1.05, arW * 0.12)}px`;
-        subText.style.width = `${arW}px`;
+        subText.style.fontSize = `${Math.min(base * scale * 1.05, boxW * 0.12)}px`;
+        subText.style.width = `${boxW}px`;
         subText.style.whiteSpace = "pre-line";
         subText.style.letterSpacing = "0.06em";
       } else {
-        fitTextToWidth(subText, arW);
+        fitTextToWidth(subText, boxW);
       }
     }
   }
@@ -320,7 +327,16 @@
       titleAr.appendChild(span);
     }
 
-    titleEn.textContent = zone.name.en.toUpperCase();
+    titleEn.innerHTML = "";
+    if (d.titleEn) {
+      const img = document.createElement("img");
+      img.className = "detail__title-en-img";
+      img.src = d.titleEn;
+      img.alt = zone.name.en;
+      titleEn.appendChild(img);
+    } else {
+      titleEn.textContent = zone.name.en.toUpperCase();
+    }
 
     subtitle.innerHTML = "";
     if (d.subtitle) {
@@ -332,11 +348,15 @@
       const p = document.createElement("p");
       p.className = "detail__subtitle-text";
       const desc = zone.description[lang] || zone.description.en;
-      // Two-line layout like Geneva subtitle when possible
-      if (lang === "en" && desc.includes("·")) {
-        const parts = desc.split("·").map((s) => s.trim());
-        if (parts.length >= 3) {
-          p.textContent = `${parts[0]} · ${parts[1]}\n${parts.slice(2).join(" · ")}`.toUpperCase();
+      // EN: uppercase; keep explicit newlines from data (PSD two-line subtitles)
+      if (lang === "en") {
+        if (desc.includes("·") && !desc.includes("\n")) {
+          const parts = desc.split("·").map((s) => s.trim());
+          if (parts.length >= 3) {
+            p.textContent = `${parts[0]} · ${parts[1]}\n${parts.slice(2).join(" · ")}`.toUpperCase();
+          } else {
+            p.textContent = desc.toUpperCase();
+          }
         } else {
           p.textContent = desc.toUpperCase();
         }
@@ -348,52 +368,55 @@
 
     // Match EN + subtitle width to Arabic title width (same for all zones)
     const scheduleSync = () => requestAnimationFrame(() => syncTitleWidths());
-    const arImg = titleAr.querySelector("img");
-    if (arImg) {
-      if (arImg.complete) scheduleSync();
-      else arImg.addEventListener("load", scheduleSync, { once: true });
-    } else {
+    const titleImgs = [
+      titleAr.querySelector("img"),
+      titleEn.querySelector("img"),
+      subtitle.querySelector("img"),
+    ].filter(Boolean);
+    if (!titleImgs.length) {
       scheduleSync();
+    } else {
+      let pending = titleImgs.length;
+      const done = () => {
+        pending -= 1;
+        if (pending <= 0) scheduleSync();
+      };
+      titleImgs.forEach((img) => {
+        if (img.complete) done();
+        else img.addEventListener("load", done, { once: true });
+      });
     }
 
-    const subImg = subtitle.querySelector("img");
-    if (subImg && !subImg.complete) {
-      subImg.addEventListener("load", scheduleSync, { once: true });
-    }
-
+    /* Unified number bar — same layout as zone 1 for every zone, tinted by zone.color */
     bar.innerHTML = "";
     bar.style.background = zone.color;
-    if (d.bar) {
-      const bg = document.createElement("img");
-      bg.className = "detail__bar-bg";
-      bg.src = d.bar;
-      bg.alt = "";
-      bar.appendChild(bg);
-    }
-    if (d.number) {
-      const num = document.createElement("img");
-      num.className = "detail__bar-num";
-      num.src = d.number;
-      num.alt = String(zone.id);
-      bar.appendChild(num);
+    bar.setAttribute("aria-hidden", "false");
+
+    const num = document.createElement("div");
+    num.className = "detail__bar-num-text";
+    num.textContent = String(zone.id);
+    bar.appendChild(num);
+
+    const name = document.createElement("div");
+    name.className = "detail__bar-name-text";
+    const enName = (zone.name.en || "").trim();
+    const parts = enName.split(/\s+/);
+    if (parts.length >= 2 && parts[parts.length - 1].toUpperCase() === "LAKE") {
+      const main = document.createElement("span");
+      main.className = "detail__bar-name-main";
+      main.textContent = parts.slice(0, -1).join(" ");
+      const sub = document.createElement("span");
+      sub.className = "detail__bar-name-sub";
+      sub.textContent = "LAKE";
+      name.appendChild(main);
+      name.appendChild(sub);
     } else {
-      const num = document.createElement("div");
-      num.className = "detail__bar-num-text";
-      num.textContent = String(zone.id);
-      bar.appendChild(num);
+      const main = document.createElement("span");
+      main.className = "detail__bar-name-main";
+      main.textContent = enName;
+      name.appendChild(main);
     }
-    if (d.verticalName) {
-      const name = document.createElement("img");
-      name.className = "detail__bar-name";
-      name.src = d.verticalName;
-      name.alt = zone.name.en;
-      bar.appendChild(name);
-    } else {
-      const name = document.createElement("div");
-      name.className = "detail__bar-name-text";
-      name.textContent = zone.name.en;
-      bar.appendChild(name);
-    }
+    bar.appendChild(name);
 
     media.innerHTML = "";
     const photos =

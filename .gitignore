@@ -6,3 +6,12 @@ Thumbs.db
 *.log
 .vscode/
 .idea/
+
+# Design source (huge — do not commit)
+*.rar
+*.psb
+*.psd
+_psd_source/
+
+# Local editor / agent state
+.cursor/
