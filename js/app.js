@@ -20,9 +20,7 @@
   const lightboxThumbs = document.getElementById("lightbox-thumbs");
   const lightboxPrev = document.getElementById("lightbox-prev");
   const lightboxNext = document.getElementById("lightbox-next");
-  const langButtons = document.querySelectorAll("[data-lang]");
-
-  let lang = localStorage.getItem("geneva-lang") || "ar";
+  let lang = "ar";
   let activeId = null;
   let lightboxPhotos = [];
   let lightboxIndex = 0;
@@ -123,14 +121,10 @@
   }
 
   function applyLanguage() {
-    const isAr = lang === "ar";
-    document.documentElement.lang = lang;
-    document.documentElement.dir = isAr ? "rtl" : "ltr";
-    document.body.dir = isAr ? "rtl" : "ltr";
-    backBtn.setAttribute("aria-label", isAr ? "عودة" : "Back");
-    langButtons.forEach((btn) => {
-      btn.classList.toggle("is-active", btn.dataset.lang === lang);
-    });
+    document.documentElement.lang = "ar";
+    document.documentElement.dir = "rtl";
+    document.body.dir = "rtl";
+    backBtn.setAttribute("aria-label", "عودة");
   }
 
   /* PSD canvas — parcel/hotspot % are authored against this ratio */
@@ -174,6 +168,7 @@
 
   function renderParcels() {
     parcelsEl.innerHTML = "";
+    parcelsEl.removeAttribute("aria-hidden");
     data.zones.forEach((zone) => {
       const el = document.createElement("div");
       el.className = "parcel";
@@ -186,31 +181,37 @@
       const img = document.createElement("img");
       img.src = zone.shape;
       img.alt = "";
+      img.draggable = false;
       el.appendChild(img);
+
+      if (zone.enabled && zone.detail) {
+        el.classList.add("parcel--clickable");
+        el.setAttribute("role", "button");
+        el.tabIndex = 0;
+        el.setAttribute(
+          "aria-label",
+          lang === "ar" ? zone.name.ar : zone.name.en
+        );
+        const open = () => openZone(zone);
+        el.addEventListener("click", open);
+        el.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            open();
+          }
+        });
+      }
+
       parcelsEl.appendChild(el);
     });
     layoutCoverLayers();
   }
 
-  function renderHotspots() {
+  /* Circular hotspots retired — parcels are the click target */
+  function clearHotspots() {
+    if (!hotspotsEl) return;
     hotspotsEl.innerHTML = "";
-    data.zones.forEach((zone) => {
-      if (!zone.enabled) return;
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "hotspot is-enabled";
-      btn.dataset.x = String(zone.hotspot.x);
-      btn.dataset.y = String(zone.hotspot.y);
-      btn.style.setProperty("--accent", zone.color);
-      btn.textContent = String(zone.id);
-      btn.setAttribute(
-        "aria-label",
-        lang === "ar" ? zone.name.ar : zone.name.en
-      );
-      btn.addEventListener("click", () => openZone(zone));
-      hotspotsEl.appendChild(btn);
-    });
-    layoutCoverLayers();
+    hotspotsEl.setAttribute("aria-hidden", "true");
   }
 
   function layoutCoverLayers() {
@@ -222,15 +223,6 @@
         parseFloat(el.dataset.width),
         parseFloat(el.dataset.height)
       );
-    });
-    hotspotsEl.querySelectorAll(".hotspot").forEach((btn) => {
-      const map = getCoverMapRect();
-      const x = parseFloat(btn.dataset.x);
-      const y = parseFloat(btn.dataset.y);
-      btn.style.left = `${map.x + (x / 100) * map.w}px`;
-      btn.style.top = `${map.y + (y / 100) * map.h}px`;
-      btn.style.setProperty("--x", "");
-      btn.style.setProperty("--y", "");
     });
   }
 
@@ -449,36 +441,70 @@
       });
     }
 
-    /* Unified number bar — same layout as zone 1 for every zone, tinted by zone.color */
+    /* Tall number bar — full SVG banner (zones 3–7) or number + name plates (1–2) */
     bar.innerHTML = "";
-    bar.style.background = zone.color;
     bar.setAttribute("aria-hidden", "false");
 
-    const num = document.createElement("div");
-    num.className = "detail__bar-num-text";
-    num.textContent = String(zone.id);
-    bar.appendChild(num);
-
-    const name = document.createElement("div");
-    name.className = "detail__bar-name-text";
-    const enName = (zone.name.en || "").trim();
-    const parts = enName.split(/\s+/);
-    if (parts.length >= 2 && parts[parts.length - 1].toUpperCase() === "LAKE") {
-      const main = document.createElement("span");
-      main.className = "detail__bar-name-main";
-      main.textContent = parts.slice(0, -1).join(" ");
-      const sub = document.createElement("span");
-      sub.className = "detail__bar-name-sub";
-      sub.textContent = "LAKE";
-      name.appendChild(main);
-      name.appendChild(sub);
+    if (d.banner) {
+      bar.style.background = "transparent";
+      bar.classList.add("detail__bar--banner");
+      const bannerImg = document.createElement("img");
+      bannerImg.className = "detail__bar-banner-img";
+      bannerImg.src = d.banner;
+      bannerImg.alt = `${zone.name.en} — ${zone.id}`;
+      bannerImg.draggable = false;
+      bar.appendChild(bannerImg);
     } else {
-      const main = document.createElement("span");
-      main.className = "detail__bar-name-main";
-      main.textContent = enName;
-      name.appendChild(main);
+      bar.style.background = zone.color;
+      bar.classList.remove("detail__bar--banner");
+
+      if (d.number) {
+        const numImg = document.createElement("img");
+        numImg.className = "detail__bar-num-img";
+        numImg.src = d.number;
+        numImg.alt = "";
+        numImg.draggable = false;
+        bar.appendChild(numImg);
+      } else {
+        const num = document.createElement("div");
+        num.className = "detail__bar-num-text";
+        num.textContent = String(zone.id);
+        bar.appendChild(num);
+      }
+
+      if (d.verticalName) {
+        const nameImg = document.createElement("img");
+        nameImg.className = "detail__bar-name-img";
+        nameImg.src = d.verticalName;
+        nameImg.alt = zone.name.en || "";
+        nameImg.draggable = false;
+        bar.appendChild(nameImg);
+      } else {
+        const name = document.createElement("div");
+        name.className = "detail__bar-name-text";
+        const enName = (zone.name.en || "").trim();
+        const parts = enName.split(/\s+/);
+        if (
+          parts.length >= 2 &&
+          parts[parts.length - 1].toUpperCase() === "LAKE"
+        ) {
+          const main = document.createElement("span");
+          main.className = "detail__bar-name-main";
+          main.textContent = parts.slice(0, -1).join(" ");
+          const sub = document.createElement("span");
+          sub.className = "detail__bar-name-sub";
+          sub.textContent = "LAKE";
+          name.appendChild(main);
+          name.appendChild(sub);
+        } else {
+          const main = document.createElement("span");
+          main.className = "detail__bar-name-main";
+          main.textContent = enName;
+          name.appendChild(main);
+        }
+        bar.appendChild(name);
+      }
     }
-    bar.appendChild(name);
 
     media.innerHTML = "";
     const photos =
@@ -741,19 +767,6 @@
     backBtn.hidden = true;
   }
 
-  langButtons.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      lang = btn.dataset.lang;
-      localStorage.setItem("geneva-lang", lang);
-      applyLanguage();
-      renderHotspots();
-      if (activeId != null) {
-        const zone = data.zones.find((z) => z.id === activeId);
-        if (zone) openZone(zone);
-      }
-    });
-  });
-
   backBtn.addEventListener("click", closeZone);
 
   lightboxClose?.addEventListener("click", (e) => {
@@ -835,6 +848,6 @@
   });
 
   applyLanguage();
+  clearHotspots();
   renderParcels();
-  renderHotspots();
 })();

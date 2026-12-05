@@ -8,7 +8,7 @@
       content="Geneva Lake — Interactive Masterplan | بحيرة جنيف"
     />
     <title>Geneva Lake | بحيرة جنيف</title>
-    <link rel="stylesheet" href="css/styles.css?v=36" />
+    <link rel="stylesheet" href="css/styles.css?v=50" />
     <link
       rel="preload"
       as="image"
@@ -64,11 +64,11 @@
         <img src="as/ui/zones-ring.png" alt="" />
       </div>
 
-      <!-- Colored zone parcels (from design) -->
-      <div class="parcels" id="parcels" aria-hidden="true"></div>
+      <!-- Colored zone parcels — clickable hit targets -->
+      <div class="parcels" id="parcels"></div>
 
-      <!-- Clickable hotspots over numbers -->
-      <div class="hotspots" id="hotspots"></div>
+      <!-- Legacy hotspot layer (unused; clicks are on parcels) -->
+      <div class="hotspots" id="hotspots" hidden aria-hidden="true"></div>
 
       <!-- Branding logos -->
       <div class="logos" aria-hidden="true">
@@ -78,12 +78,6 @@
       <!-- ITC mark — over map -->
       <div class="itc-mark" aria-hidden="true">
         <img src="as/ui/ITC BIG.png" alt="Iraq Trade Center" />
-      </div>
-
-      <!-- Language -->
-      <div class="lang-toggle" role="group" aria-label="Language">
-        <button type="button" data-lang="ar" class="is-active">AR</button>
-        <button type="button" data-lang="en">EN</button>
       </div>
 
       <!-- Back (close detail) — style from design -->
@@ -148,7 +142,7 @@
       </div>
     </div>
 
-    <script src="js/data.js?v=36"></script>
-    <script src="js/app.js?v=36"></script>
+    <script src="js/data.js?v=50"></script>
+    <script src="js/app.js?v=50"></script>
   </body>
 </html>

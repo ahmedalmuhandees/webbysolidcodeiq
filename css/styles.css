@@ -225,11 +225,11 @@ img {
   opacity: 0.2;
 }
 
-/* Masterplan parcels layer */
+/* Masterplan parcels layer — clickable zone shapes */
 .parcels {
   position: absolute;
   inset: 0;
-  z-index: 3;
+  z-index: 5;
   pointer-events: none;
 }
 
@@ -246,6 +246,23 @@ img {
   object-fit: fill;
   object-position: top left;
   display: block;
+  pointer-events: none;
+  user-select: none;
+}
+
+.parcel--clickable {
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.parcel--clickable:hover,
+.parcel--clickable:focus-visible {
+  outline: none;
+  filter: brightness(1.18) saturate(1.08);
+  transform: scale(1.03);
+  z-index: 6;
 }
 
 .parcel.is-active {
@@ -278,55 +295,15 @@ img {
   filter: brightness(1.15) drop-shadow(0 0 22px rgba(74, 163, 182, 0.45));
 }
 
-/* Hotspots over numbers */
+.scene.is-detail .parcel--clickable:hover,
+.scene.is-detail .parcel--clickable:focus-visible {
+  opacity: 1;
+  filter: brightness(1.22) saturate(1.1);
+}
+
+/* Circular hotspots retired — kept hidden for markup compatibility */
 .hotspots {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-}
-
-.hotspot {
-  --size: clamp(36px, 3.2vw, 54px);
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: var(--size);
-  height: var(--size);
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  background: transparent;
-  border: 2px solid transparent;
-  color: transparent;
-  font-size: 0;
-  transition: transform 0.28s var(--ease), box-shadow 0.28s var(--ease), border-color 0.28s var(--ease);
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.hotspot.is-enabled {
-  cursor: pointer;
-}
-
-.hotspot.is-enabled:hover,
-.hotspot.is-enabled:focus-visible {
-  outline: none;
-  transform: translate(-50%, -50%) scale(1.2);
-  border-color: rgba(255, 255, 255, 0.85);
-  box-shadow: 0 0 0 10px rgba(74, 163, 182, 0.18);
-}
-
-.hotspot.is-enabled::after {
-  content: "";
-  position: absolute;
-  inset: -6px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  animation: pulse 2.6s var(--ease) infinite;
-  pointer-events: none;
-}
-
-.hotspot.is-disabled {
-  cursor: default;
+  display: none !important;
   pointer-events: none;
 }
 
@@ -390,33 +367,6 @@ img {
   opacity: 0;
 }
 
-/* Language toggle */
-.lang-toggle {
-  position: absolute;
-  top: clamp(12px, 2vh, 22px);
-  right: clamp(12px, 2vw, 24px);
-  z-index: 20;
-  display: inline-flex;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 999px;
-  overflow: hidden;
-  background: rgba(0, 0, 0, 0.35);
-  backdrop-filter: blur(8px);
-}
-
-.lang-toggle button {
-  padding: 0.4rem 0.75rem;
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: rgba(255, 255, 255, 0.55);
-}
-
-.lang-toggle button.is-active {
-  background: var(--teal);
-  color: #062028;
-}
-
 /* Back button — matches design circle chevron */
 .back-btn {
   position: absolute;
@@ -470,7 +420,8 @@ img {
 .detail.is-open {
   opacity: 1;
   visibility: visible;
-  pointer-events: auto;
+  /* Keep map parcels clickable; only the panel captures events */
+  pointer-events: none;
 }
 
 .detail__fade {
@@ -483,8 +434,9 @@ img {
 
 .detail__panel {
   /* Fixed composition matching zone-1 PSD (same for every zone) */
-  --bar-w: clamp(52px, 5.6vw, 78px);
+  --bar-w: clamp(58px, 6.2vw, 88px);
   --bar-right: clamp(10px, 1.4vw, 22px);
+  --bar-h: 58%;
   --title-w: min(42vw, 520px);
   position: absolute;
   top: 0;
@@ -495,6 +447,7 @@ img {
   transform: translateX(24px);
   opacity: 0;
   overflow: visible;
+  pointer-events: auto;
   transition: transform 0.5s var(--ease), opacity 0.5s var(--ease);
 }
 
@@ -587,23 +540,24 @@ img {
 }
 
 /*
- * Vertical number bar — unified for all zones (match zone-1 reference)
- * Solid zone color + large numeral + vertical name (GENEVA / LAKE)
+ * Vertical number bar — tall PSD-style strip (match image.png / zone-1)
+ * Solid zone color + large elongated numeral + vertical name
  */
 .detail__bar {
   position: absolute;
   top: 7.8%;
   right: var(--bar-right, clamp(10px, 1.4vw, 22px));
-  width: var(--bar-w, clamp(52px, 5.6vw, 78px));
-  height: 40%;
+  width: var(--bar-w, clamp(58px, 6.2vw, 88px));
+  height: var(--bar-h, 58%);
   z-index: 12;
   pointer-events: none;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  padding: clamp(0.55rem, 1.2vh, 0.9rem) 0 clamp(0.7rem, 1.6vh, 1.1rem);
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0;
+  padding: 0 0 clamp(0.35rem, 1vh, 0.7rem);
   box-sizing: border-box;
   background: var(--zone-color, #4aa3b6);
 }
@@ -611,16 +565,16 @@ img {
 /* Seven colored zone numbers under the bar */
 .detail__zone-nav {
   position: absolute;
-  top: calc(7.8% + 40% + 0.45rem);
+  top: calc(7.8% + var(--bar-h, 58%) + 0.4rem);
   bottom: clamp(10px, 2vh, 22px);
   right: var(--bar-right, clamp(10px, 1.4vw, 22px));
-  width: var(--bar-w, clamp(52px, 5.6vw, 78px));
+  width: var(--bar-w, clamp(58px, 6.2vw, 88px));
   z-index: 20;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  gap: clamp(0.14rem, 0.6vh, 0.28rem);
+  gap: clamp(0.1rem, 0.45vh, 0.22rem);
   pointer-events: auto;
 }
 
@@ -664,18 +618,74 @@ img {
   cursor: pointer;
 }
 
+/* Full SVG banner (zones 3–7) — number + name in one asset */
+.detail__bar--banner {
+  padding: 0;
+  overflow: hidden;
+}
+
+.detail__bar-banner-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  object-position: center top;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Number + name plates — zones 1–2 */
+.detail__bar-num-img {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 36%;
+  margin: 0;
+  aspect-ratio: 113 / 231;
+  object-fit: fill;
+  object-position: top center;
+  mix-blend-mode: screen;
+  user-select: none;
+  pointer-events: none;
+}
+
+.detail__bar-name-img {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  display: block;
+  width: 72%;
+  max-width: 72%;
+  min-height: 0;
+  height: auto;
+  max-height: 52%;
+  margin: 0.45rem auto 0.25rem;
+  align-self: center;
+  object-fit: contain;
+  object-position: bottom center;
+  mix-blend-mode: screen;
+  user-select: none;
+  pointer-events: none;
+}
+
 .detail__bar-num-text {
   position: relative;
   z-index: 1;
   flex: 0 0 auto;
-  font-family: var(--font-en);
-  font-size: clamp(1.85rem, 3.2vw, 2.85rem);
+  font-family: "Century Gothic", var(--font-en);
+  font-size: clamp(2.6rem, 5.2vw, 4.4rem);
   font-weight: 700;
   color: #fff;
-  line-height: 0.9;
-  letter-spacing: -0.02em;
+  line-height: 0.85;
+  letter-spacing: -0.04em;
   text-align: center;
   width: 100%;
+  transform: scaleY(1.38);
+  transform-origin: center top;
+  padding-top: 0.1em;
 }
 
 .detail__bar-name-text {
@@ -685,10 +695,14 @@ img {
   display: flex;
   flex-direction: row;
   align-items: flex-end;
-  justify-content: center;
-  gap: 0.35em;
+  justify-content: flex-start;
+  /* Wide gap: MAIN inward, LAKE toward the outer edge of the bar */
+  gap: 1.15em;
   width: 100%;
   min-height: 0;
+  margin-top: 0.55rem;
+  padding: 0 0.2em 0.55em;
+  box-sizing: border-box;
   writing-mode: vertical-rl;
   transform: rotate(180deg);
   color: #fff;
@@ -697,22 +711,24 @@ img {
 }
 
 .detail__bar-name-main {
-  font-family: var(--font-en);
-  font-size: clamp(0.95rem, 1.45vw, 1.25rem);
+  font-family: "Century Gothic", var(--font-en);
+  font-size: clamp(0.78rem, 1.2vw, 1.05rem);
   font-weight: 700;
   letter-spacing: 0.18em;
-  line-height: 1.05;
+  line-height: 1;
   white-space: nowrap;
 }
 
 .detail__bar-name-sub {
-  font-family: var(--font-en);
-  font-size: clamp(0.78rem, 1.15vw, 0.98rem);
+  font-family: "Century Gothic", var(--font-en);
+  font-size: clamp(0.68rem, 1.05vw, 0.9rem);
   font-weight: 400;
-  letter-spacing: 0.22em;
-  line-height: 1.05;
+  letter-spacing: 0.2em;
+  line-height: 1;
   white-space: nowrap;
   opacity: 0.95;
+  /* Nudge LAKE toward the bar edge */
+  margin-inline-start: 0.15em;
 }
 
 .detail__media {
@@ -1062,8 +1078,9 @@ img {
   }
 
   .detail__panel {
-    --bar-w: 44px;
+    --bar-w: 48px;
     --bar-right: 10px;
+    --bar-h: 52%;
     --title-w: min(78vw, 420px);
     width: 100%;
     padding: 0;
@@ -1101,19 +1118,47 @@ img {
   .detail__bar {
     top: 7.8%;
     width: var(--bar-w);
-    height: 36%;
+    height: var(--bar-h);
+  }
+
+  .detail__bar-num-text {
+    font-size: clamp(2.1rem, 8vw, 3.2rem);
+  }
+
+  .detail__bar-num-img {
+    width: 100%;
+    max-height: 36%;
+  }
+
+  .detail__bar-name-img {
+    width: 68%;
+    max-width: 68%;
+    max-height: 48%;
+  }
+
+  .detail__bar-name-text {
+    gap: 0.7em;
+    padding-bottom: 0.45em;
+  }
+
+  .detail__bar-name-main {
+    font-size: clamp(0.7rem, 2.6vw, 0.92rem);
+  }
+
+  .detail__bar-name-sub {
+    font-size: clamp(0.55rem, 2vw, 0.72rem);
   }
 
   .detail__zone-nav {
-    top: calc(7.8% + 36% + 0.35rem);
-    width: 44px;
-    gap: 0.14rem;
+    top: calc(7.8% + var(--bar-h) + 0.3rem);
+    width: var(--bar-w);
+    gap: 0.1rem;
   }
 
   .detail__zone-nav-btn {
     width: 78%;
-    height: clamp(20px, 3.2vh, 28px);
-    font-size: 0.7rem;
+    height: clamp(18px, 2.8vh, 26px);
+    font-size: 0.68rem;
   }
 
   .scene.is-detail .parcel:not(.is-active) {

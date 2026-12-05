@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 62 372" width="62" height="372">
+  <rect width="62" height="372" fill="#8040B0"/>
+  <text transform="translate(31,128) scale(1,1.4)" text-anchor="middle" font-family="Montserrat, 'Helvetica Neue', Arial, sans-serif" font-weight="800" font-size="68" fill="#FFFFFF">4</text>
+  <g transform="rotate(-90)" fill="#FFFFFF" font-family="Montserrat, 'Helvetica Neue', Arial, sans-serif">
+    <text x="-350" y="27" font-weight="800" font-size="21" letter-spacing="1">MORAINE</text>
+    <text x="-350" y="49" font-weight="300" font-size="19" letter-spacing="1">LAKE</text>
+  </g>
+</svg>
